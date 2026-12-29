@@ -3,6 +3,7 @@
 import { seasonName, teamUrl } from './season';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { Mark } from './mark';
 import { Poster } from './poster';
 
 interface Game {
@@ -155,25 +156,6 @@ function ChevronDown({ className }: { className?: string }) {
       strokeLinejoin="round"
     >
       <polyline points="6,9 12,15 18,9" />
-    </svg>
-  );
-}
-
-function MapPinIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
     </svg>
   );
 }
@@ -351,7 +333,16 @@ function GameRow({
         <div className="actions">
           {game.locationAddress && (
             <a href={directions} target="_blank" rel="noopener noreferrer">
-              <MapPinIcon />
+              <Image
+                className="map-icon"
+                src={
+                  mapPref === 'apple' ? '/apple-maps.jpg' : '/google-maps.jpg'
+                }
+                width={21}
+                height={21}
+                unoptimized
+                alt=""
+              />
               {maps}
             </a>
           )}
@@ -442,19 +433,7 @@ export default function Home() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <svg viewBox="0 0 60 60" width="52" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M4 5L18 14 30 1 42 14 56 5 50 23H10Z"
-              />
-              <path fill="currentColor" d="M6 27H54A24 24 0 1 1 6 27Z" />
-              <path
-                fill="none"
-                stroke="var(--background)"
-                strokeWidth="4"
-                d="M30 26V56M4 37H56M14 24Q26 38 15 49M46 24Q34 38 45 49"
-              />
-            </svg>
+            <Mark />
             <span>NY Urban · {seasonName}</span>
           </a>
           <h1>

@@ -12,24 +12,31 @@ const news = Newsreader({
 import type { Metadata } from 'next';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'Malice at the Palace | Basketball Schedule',
-  description:
-    'Team schedule for Malice at the Palace - NY Urban Basketball League',
-  icons: {
-    icon: '/basketball.png',
-    apple: '/basketball.png',
-  },
-  // No openGraph image on purpose: with an og:image, iMessage/Slack render a
-  // large hero-image link preview (the giant basketball). Without one, they fall
-  // back to a compact card with a small icon + title, which is what we want.
-  openGraph: {
-    title: 'Malice at the Palace',
-    description:
-      'Team schedule for Malice at the Palace - NY Urban Basketball League',
-    type: 'website',
-  },
-};
+import { preview } from './preview';
+export const dynamic = 'force-dynamic';
+
+export function generateMetadata(): Metadata {
+  const { description } = preview();
+  const title = 'Malice at the Palace';
+  const image = {
+    url: '/share?game=' + encodeURIComponent(description),
+    width: 1200,
+    height: 630,
+    alt: title + ' — ' + description,
+  };
+  return {
+    metadataBase: new URL('https://malice-at-the-palace.vercel.app'),
+    title: title + ' | Basketball Schedule',
+    description,
+    openGraph: { title, description, type: 'website', images: [image] },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
 
 export default function RootLayout({
   children,

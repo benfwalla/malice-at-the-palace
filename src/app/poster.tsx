@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { shuffleObjects } from './objects';
+import { useEffect, useRef, useState } from 'react';
 
 const ink = '#151C39',
   paper = '#F2F2E5',
@@ -148,10 +149,112 @@ function Piece({ art }: { art: string }) {
 }
 
 export function Poster() {
+  const scene = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const pending = useRef(false);
+  const deck = useRef<string[][]>([]);
+  const shots = useRef(0);
+  const [name, setName] = useState('basketball');
+
+  async function shoot() {
+    if (busy.current) {
+      pending.current = true;
+      return;
+    }
+    const frame = scene.current;
+    if (!frame) return;
+    const [, net, ball, rim] = Array.from(frame.querySelectorAll('canvas'));
+    if (!ball.classList.contains('printed')) return;
+    busy.current = true;
+    try {
+      do {
+        pending.current = false;
+        const reduced = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        // Start decoding during the shot. Swap the canvas only while offscreen.
+        const outgoing =
+          !reduced &&
+          ball.animate(
+            [
+              {
+                transform: getComputedStyle(ball).transform,
+                easing: 'ease-in',
+              },
+              {
+                transform: 'translate(-2%,36%) scale(.88) rotate(24deg)',
+                offset: 0.56,
+              },
+              { transform: 'translate(-4%,108%) rotate(58deg)' },
+            ],
+            { duration: 440, fill: 'forwards' },
+          );
+        if (!reduced) {
+          net.animate(
+            [
+              { transform: 'none' },
+              { transform: 'scale(1.14,1.16) skewX(-4deg)', offset: 0.44 },
+              { transform: 'scale(.96,.9) skewX(6deg)', offset: 0.69 },
+              { transform: 'none' },
+            ],
+            { duration: 660, easing: 'ease-in-out' },
+          );
+          rim.animate(
+            [
+              { transform: 'none' },
+              { transform: 'translateY(2%) rotate(-2deg)' },
+              { transform: 'none' },
+            ],
+            320,
+          );
+        }
+        shots.current++;
+        if (shots.current >= 3 && !deck.current.length)
+          deck.current = shuffleObjects();
+        const next = deck.current.shift();
+        const image = new Image();
+        if (next) {
+          const art = `<g transform="translate(155 48) scale(4.15)">${next[1]}</g>`;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 800 800"><defs>${filters}</defs>${rough(cut(art, art.replace(/fill="#[a-f0-9]+"/gi, 'fill="#151c39"'), -10, 12), 8)}</svg>`;
+          image.src =
+            'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        const flight =
+          outgoing ||
+          ball.animate(
+            [{ visibility: 'hidden' }, { visibility: 'hidden' }],
+            140,
+          );
+        await Promise.all([flight.finished, next && image.decode()]);
+        if (!frame.isConnected) break;
+        if (next) {
+          const ctx = ball.getContext('2d')!;
+          ctx.clearRect(0, 0, ball.width, ball.height);
+          ctx.drawImage(image, 0, 0, ball.width, ball.height);
+          setName(next[0]);
+        }
+        flight.cancel();
+        if (!reduced)
+          await ball.animate(
+            [
+              {
+                transform: 'translateY(-65%) rotate(-46deg)',
+                easing: 'ease-out',
+              },
+              { transform: 'translateY(2%) rotate(2deg)', offset: 0.8 },
+              { transform: 'none' },
+            ],
+            380,
+          ).finished;
+      } while (pending.current && frame.isConnected);
+    } finally {
+      busy.current = false;
+    }
+  }
   return (
     <div
       className="poster"
-      aria-hidden="true"
+
       onPointerMove={(e) => {
         const frame = e.currentTarget.getBoundingClientRect();
         e.currentTarget.style.setProperty(
@@ -161,10 +264,16 @@ export function Poster() {
       }}
       onPointerLeave={(e) => e.currentTarget.style.removeProperty('--lean')}
     >
-      <div className="print">
+      <div className="print" ref={scene}>
         {layers.map((art, i) => (
           <Piece art={art} key={i} />
         ))}
+        <button
+          type="button"
+          aria-label={`Shoot the ${name}`}
+          className="shoot"
+          onClick={shoot}
+        />
       </div>
     </div>
   );
