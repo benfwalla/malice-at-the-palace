@@ -294,12 +294,16 @@ function GameRow({
 }) {
   const [, day, month, num] = game.date.match(DATE_RE) || [];
   const monthName = MONTH_NAMES[Number(month)];
+  const date = (
+    <div className="date">
+      <span>{monthName}</span>
+      <strong>{Number(num)}</strong>
+    </div>
+  );
   if (game.isNoGame)
     return (
       <div className="bye">
-        <span>
-          {monthName} {Number(num)}
-        </span>
+        {date}
         Bye
       </div>
     );
@@ -312,10 +316,7 @@ function GameRow({
       : getGoogleMapsUrl(game.locationAddress);
   return (
     <article className={isNext ? 'next' : ''}>
-      <div className="date">
-        <span>{monthName}</span>
-        <strong>{Number(num)}</strong>
-      </div>
+      {date}
       <div className="game">
         <div className="tipoff">
           {day} · {game.time.toUpperCase().replace(/(AM|PM)/, ' $1')}

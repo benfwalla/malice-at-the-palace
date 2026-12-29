@@ -121,8 +121,7 @@ article {
   border: none;
   border-radius: 12px;
 }
-.date,
-.bye span {
+.date {
   text-align: center;
 }
 .date span {
@@ -218,7 +217,6 @@ details p:first-of-type {
 }
 .bye {
   padding-block: 14px;
-  font-size: 14px;
   border-bottom: 1px solid var(--muted);
 }
 footer {
