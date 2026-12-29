@@ -1,4 +1,4 @@
-import { shuffleObjects } from './objects';
+import { OPENING_BASKETBALLS, shuffleObjects } from './objects';
 import { useEffect, useRef, useState } from 'react';
 
 const ink = '#151C39',
@@ -209,7 +209,7 @@ export function Poster() {
           );
         }
         shots.current++;
-        if (shots.current >= 3 && !deck.current.length)
+        if (shots.current >= OPENING_BASKETBALLS && !deck.current.length)
           deck.current = shuffleObjects();
         const next = deck.current.shift();
         const image = new Image();

@@ -499,6 +499,8 @@ const machines = [
   ],
 ];
 
+export const OPENING_BASKETBALLS = 2;
+
 export function shuffleObjects() {
   const shuffled = [snacks, animals, machines].flatMap((tier) => {
     const deck = [...tier];
@@ -508,8 +510,8 @@ export function shuffleObjects() {
     }
     return deck;
   });
-  // With three basketballs first, index 41 is the 45th shot.
+  const cupIndex = 45 - OPENING_BASKETBALLS - 1;
   const cup = shuffled.findIndex(([name]) => name === 'flying cup');
-  [shuffled[41], shuffled[cup]] = [shuffled[cup], shuffled[41]];
+  [shuffled[cupIndex], shuffled[cup]] = [shuffled[cup], shuffled[cupIndex]];
   return shuffled;
 }
