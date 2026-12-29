@@ -1,12 +1,12 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #193aaf;
+  --background: #123b9e;
   --foreground: #f2f2e5;
   --muted: #9adeeb;
   --card-bg: #151c39;
   --border: #9adeeb;
-  --gold: #ffbe22;
+  --gold: #ffc331;
 }
 body {
   background: var(--background);
@@ -40,7 +40,7 @@ header {
 .logo svg {
   height: auto;
   color: var(--gold);
-  width: 1.9em;
+  width: 2.45em;
 }
 h1,
 h2 {
@@ -227,6 +227,9 @@ footer {
   line-height: 1.9;
 }
 @media (max-width: 365px) {
+  .logo {
+    font-size: 11px;
+  }
   .actions {
     gap: 9px;
   }

@@ -19,7 +19,7 @@ export function generateMetadata(): Metadata {
   const { description } = preview();
   const title = 'Malice at the Palace';
   const image = {
-    url: '/share?game=' + encodeURIComponent(description),
+    url: '/share?v=2&game=' + encodeURIComponent(description),
     width: 1200,
     height: 630,
     alt: title + ' — ' + description,

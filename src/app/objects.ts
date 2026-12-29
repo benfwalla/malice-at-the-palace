@@ -29,6 +29,24 @@ const crown = p(gold, 'M17 27L10 1 35 14 50 0 68 14 90 1 82 27Z');
 const bands = box(red, 22, 63, 56, 6) + box(red, 22, 73, 56, 6);
 const snacks = [
   [
+    'broadcast headset',
+    p(ink, 'M6 61V41C6 -8 94 -8 94 41V61H84V41C84 5 16 5 16 41V61Z') +
+      box(cream, 3, 41, 22, 33) +
+      box(cream, 75, 41, 22, 33) +
+      p(ink, 'M88 64Q91 95 49 89V82Q84 86 80 64Z') +
+      box(red, 36, 77, 26, 16),
+  ],
+  [
+    'Palace ticket stub',
+    p(cream, 'M4 18H96V40Q75 50 96 60V82H4V60Q25 50 4 40Z') +
+      box(red, 4, 18, 92, 12) +
+      box(ink, 67, 34, 4, 12) +
+      box(ink, 67, 52, 4, 10) +
+      box(ink, 67, 67, 4, 12) +
+      c(orange, 41, 55, 19) +
+      p(ink, 'M21 54H61V58H21ZM39 35H43V75H39Z'),
+  ],
+  [
     'tennis ball',
     c(green, 50, 50, 43) +
       p(
@@ -308,6 +326,23 @@ const animals = [
 const stripe = box(red, 20, 33, 60, 10);
 const machines = [
   [
+    'folding chair',
+    p(blue, 'M11 4H20L35 47 82 95H69L28 53ZM77 42L87 45 23 98H10Z') +
+      p(red, 'M6 5H57L65 31H14ZM23 42H90V55H26Z') +
+      box(cream, 17, 11, 34, 4) +
+      c(ink, 48, 69, 4),
+  ],
+  [
+    '45.9 game clock',
+    box(cream, 1, 19, 98, 62) +
+      box(ink, 5, 23, 90, 54) +
+      p(
+        gold,
+        'M11 32H17V48H25V32H31V68H25V54H11ZM36 32H56V38H42V47H56V68H36V62H50V53H36ZM69 32H89V68H69V62H83V54H69ZM75 38V48H83V38Z',
+      ) +
+      box(red, 60, 62, 6, 6),
+  ],
+  [
     'flying cup',
     p(cream, 'M12 15H88L74 95H26Z') +
       box(red, 6, 8, 88, 12) +
@@ -465,7 +500,7 @@ const machines = [
 ];
 
 export function shuffleObjects() {
-  return [snacks, animals, machines].flatMap((tier) => {
+  const shuffled = [snacks, animals, machines].flatMap((tier) => {
     const deck = [...tier];
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -473,4 +508,8 @@ export function shuffleObjects() {
     }
     return deck;
   });
+  // With three basketballs first, index 41 is the 45th shot.
+  const cup = shuffled.findIndex(([name]) => name === 'flying cup');
+  [shuffled[41], shuffled[cup]] = [shuffled[cup], shuffled[41]];
+  return shuffled;
 }

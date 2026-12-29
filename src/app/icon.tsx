@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { Mark } from './mark';
+import { Mark, royal } from './mark';
 
 export const size = { width: 180, height: 180 };
 export const contentType = 'image/png';
@@ -10,7 +10,7 @@ export default function Icon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#193aaf',
+        background: royal,
         width: '100%',
         height: '100%',
       }}

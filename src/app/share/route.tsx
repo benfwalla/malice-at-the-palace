@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { Mark } from '../mark';
+import { Mark, royal, gold } from '../mark';
 import { preview } from '../preview';
 import { seasonName } from '../season';
 
@@ -15,7 +15,7 @@ export function GET() {
         justifyContent: 'center',
         width: '100%',
         height: '100%',
-        background: '#193aaf',
+        background: royal,
         color: '#f2f2e5',
         letterSpacing: -1,
       }}
@@ -40,7 +40,7 @@ export function GET() {
           fontSize: 41,
         }}
       >
-        <span style={{ color: '#ffbe22', marginRight: 16 }}>
+        <span style={{ color: gold, marginRight: 16 }}>
           {game ? 'Next game:' : seasonName}
         </span>
         <span>{when || 'NY Urban Basketball'}</span>
