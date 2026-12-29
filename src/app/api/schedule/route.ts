@@ -1,3 +1,4 @@
+import { seasonYear, teamId } from '../../season';
 import { NextResponse } from 'next/server';
 
 export interface Game {
@@ -22,17 +23,9 @@ interface ScheduleGame {
 }
 
 const scheduleData: ScheduleGame[] = [
-  { date: 'Thu 10/01', locationCode: 'JR2', time: '8:05pm', opponent: 'Eight-Niners' },
-  { date: 'Mon 10/05', locationCode: 'JR3', time: '9:10pm', opponent: 'Brunson My Doctor' },
-  { date: 'Mon 10/12', locationCode: '', time: '', opponent: 'No Game This Week' },
-  { date: 'Tue 10/20', locationCode: 'BNK', time: '8:25pm', opponent: 'Ballerz' },
-  { date: 'Thu 10/29', locationCode: 'BS', time: '9:15pm', opponent: 'Lebrontourage' },
-  { date: 'Tue 11/03', locationCode: 'BS', time: '7:00pm', opponent: 'Shallow Bags' },
-  { date: 'Mon 11/09', locationCode: '', time: '', opponent: 'No Game This Week' },
-  { date: 'Wed 11/18', locationCode: 'RS', time: '8:10pm', opponent: 'We Cant Make Shots' },
-  { date: 'Mon 11/23', locationCode: '', time: '', opponent: 'No Game This Week' },
-  { date: 'Mon 11/30', locationCode: 'RS', time: '9:15pm', opponent: 'PS41' },
-  { date: 'Mon 12/07', locationCode: 'JR3', time: '8:05pm', opponent: 'Bay Ridge Buckets' },
+  { date: 'Wed 01/06', locationCode: 'BNK', time: '9:25pm', opponent: 'CVP Ballers' },
+  { date: 'Mon 01/11', locationCode: '', time: '', opponent: 'No Game This Week' },
+  { date: 'Thu 01/21', locationCode: 'W50', time: '7:00pm', opponent: 'Mahopac Lakers' },
 ];
 
 // Persistent location lookup, accumulated across seasons. This is NOT cleared when
@@ -110,10 +103,6 @@ function getNowInNYMs(): number {
   return new Date(nyStr).getTime();
 }
 
-function getNYYear(): number {
-  return parseInt(new Date().toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric' }));
-}
-
 // Parse "8:10pm" into { hours24, minutes }
 function parseTime(timeStr: string): { hours: number; minutes: number } | null {
   const m = timeStr.match(/(\d{1,2}):(\d{2})(am|pm)/i);
@@ -127,14 +116,13 @@ function parseTime(timeStr: string): { hours: number; minutes: number } | null {
 }
 
 export async function GET() {
-  const year = getNYYear();
   const nowMs = getNowInNYMs();
 
   const games: Game[] = scheduleData.map((game) => {
     const isNoGame = !game.locationCode;
     const match = game.date.match(/(\w+)\s+(\d{1,2})\/(\d{1,2})/);
     const fullDate = match
-      ? new Date(Date.UTC(year, parseInt(match[2]) - 1, parseInt(match[3])))
+      ? new Date(Date.UTC(seasonYear, parseInt(match[2]) - 1, parseInt(match[3])))
       : null;
 
     // Game is upcoming until 1 hour after its start time in NY
@@ -167,7 +155,7 @@ export async function GET() {
 
   return NextResponse.json({
     games,
-    teamId: '738034',
+    teamId,
     fetchedAt: new Date().toISOString(),
   });
 }

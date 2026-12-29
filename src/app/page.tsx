@@ -1,5 +1,6 @@
 'use client';
 
+import { seasonName, teamUrl } from './season';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
@@ -421,7 +422,7 @@ export default function Home() {
 
         <div className="relative max-w-2xl mx-auto px-4 md:px-8 pt-16 pb-12 md:pt-24 md:pb-16">
           <a
-            href="https://www.nyurban.com/team-details/?team_id=738034"
+            href={teamUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="font-mono text-[10px] md:text-xs text-[var(--muted)] tracking-[0.2em] uppercase mb-1 inline-block"
@@ -435,7 +436,7 @@ export default function Home() {
             AT THE PALACE
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-xs text-[var(--muted)]">Fall 2026</span>
+            <span className="font-mono text-xs text-[var(--muted)]">{seasonName}</span>
             <span className="font-mono text-xs text-[var(--muted)]">·</span>
             <span className="font-mono text-xs text-[var(--muted)]">Jerseys: Reversible Mesh Tanks</span>
           </div>
@@ -479,7 +480,7 @@ export default function Home() {
           <div className="mt-8 pt-4 border-t border-[var(--border)] font-mono text-xs text-[var(--muted)] text-center">
             Schedule, standings & waivers at{' '}
             <a
-              href="https://www.nyurban.com/team-details/?team_id=738034"
+              href={teamUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="underline"
