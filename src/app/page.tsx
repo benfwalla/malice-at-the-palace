@@ -179,6 +179,7 @@ function GearIcon({ className }: { className?: string }) {
   );
 }
 
+const ACTION_ICON_SIZE = 21;
 const CAL_KEY = 'matp-calendar-pref';
 const MAP_KEY = 'matp-map-pref';
 
@@ -338,8 +339,8 @@ function GameRow({
                 src={
                   mapPref === 'apple' ? '/apple-maps.jpg' : '/google-maps.jpg'
                 }
-                width={21}
-                height={21}
+                width={ACTION_ICON_SIZE}
+                height={ACTION_ICON_SIZE}
                 unoptimized
                 alt=""
               />
@@ -359,8 +360,8 @@ function GameRow({
           >
             <Image
               src={apple ? '/apple-cal-icon.svg' : '/gcal-icon.svg'}
-              width={17}
-              height={17}
+              width={ACTION_ICON_SIZE}
+              height={ACTION_ICON_SIZE}
               alt=""
             />
             {apple ? 'Apple' : 'Google'} Calendar

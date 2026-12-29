@@ -167,7 +167,7 @@ h3 {
   font-size: 14px;
 }
 .actions {
-  gap: 16px;
+  gap: clamp(8px, 4vw - 6px, 16px);
   flex-wrap: wrap;
   margin-top: 3px;
 }
@@ -182,9 +182,11 @@ footer a {
   font-size: 13px;
   font-weight: 600;
 }
+.actions img {
+  flex-shrink: 0;
+}
 .map-icon {
   border-radius: 23%;
-  flex-shrink: 0;
 }
 details {
   grid-column: 2;
@@ -231,7 +233,8 @@ footer {
     font-size: 11px;
   }
   .actions {
-    gap: 9px;
+    gap: 7px;
+    margin-inline: -4px;
   }
   .actions a {
     font-size: 12px;

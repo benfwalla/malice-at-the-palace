@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 168 168" width="200" height="200">
   <defs>
     <clipPath id="squircle">
       <rect x="16" y="16" width="168" height="168" rx="38" ry="38"/>
