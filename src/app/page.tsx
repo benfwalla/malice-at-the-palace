@@ -2,6 +2,7 @@
 
 import { seasonName, teamUrl } from './season';
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { Poster } from './poster';
 
 interface Game {
@@ -60,10 +61,9 @@ function getRelativeTime(dateStr: string | null): string | null {
   const diffDays = Math.round((gameDay - todayDay) / (1000 * 60 * 60 * 24));
 
   if (diffDays < 0) return null;
-  if (diffDays === 0) return 'TODAY';
-  if (diffDays === 1) return 'TOMORROW';
-  if (diffDays < 7) return `IN ${diffDays} DAYS`;
-  return null;
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Tomorrow';
+  return `In ${diffDays} days`;
 }
 
 function getGoogleMapsUrl(address: string): string {
@@ -141,6 +141,62 @@ function getAppleCalendarUrl(game: Game): string {
   return `/api/calendar?${params.toString()}`;
 }
 
+function ChevronDown({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <polyline points="6,9 12,15 18,9" />
+    </svg>
+  );
+}
+
+function MapPinIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+function GearIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  );
+}
+
 const CAL_KEY = 'matp-calendar-pref';
 const MAP_KEY = 'matp-map-pref';
 
@@ -167,7 +223,7 @@ function SettingsMenu({
   }, [open]);
 
   const optionClass = (active: boolean) =>
-    `flex-1 px-3 py-1.5 rounded-md font-mono text-xs transition-colors cursor-pointer ${
+    `flex-1 min-h-11 px-3 py-1.5 rounded-md font-mono text-xs transition-colors cursor-pointer ${
       active
         ? 'bg-[var(--foreground)] text-[var(--background)]'
         : 'text-[var(--muted)] hover:text-[var(--foreground)]'
@@ -177,11 +233,11 @@ function SettingsMenu({
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="p-2 underline rounded-md text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
+        className="settings p-2 rounded-md text-[var(--muted)] hover:text-[var(--foreground)] transition-colors cursor-pointer"
         aria-label="Settings"
         aria-expanded={open}
       >
-        Preferences
+        <GearIcon />
       </button>
 
       {open && (
@@ -253,59 +309,81 @@ function GameRow({
   calPref: CalendarProvider;
   mapPref: MapProvider;
 }) {
-  const [expanded, setExpanded] = useState(isNext);
   const [, day, month, num] = game.date.match(DATE_RE) || [];
-  const relative = isNext && getRelativeTime(game.fullDate);
-  const date = (
-    <strong>
-      {MONTH_NAMES[Number(month)]} {num}
-    </strong>
-  );
-  if (game.isNoGame) return <div className="bye">{date} No game this week</div>;
+  const monthName = MONTH_NAMES[Number(month)];
+  if (game.isNoGame)
+    return (
+      <div className="bye">
+        <span>
+          {monthName} {Number(num)}
+        </span>
+        Bye
+      </div>
+    );
+  const relative = game.isUpcoming && getRelativeTime(game.fullDate);
   const apple = calPref === 'apple';
+  const maps = mapPref === 'apple' ? 'Apple Maps' : 'Google Maps';
+  const directions =
+    mapPref === 'apple'
+      ? getAppleMapsUrl(game.locationAddress)
+      : getGoogleMapsUrl(game.locationAddress);
   return (
     <article className={isNext ? 'next' : ''}>
-      <div className="match">
-        <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          <span>
-            {date}
-            {day}
-          </span>
-          <span>
-            <strong>{game.opponent}</strong>
-            {game.time} {relative && ' · ' + relative}
-            {!expanded && <small className="block">{game.location}</small>}
-          </span>
-          <span aria-hidden="true">{expanded ? '−' : '+'}</span>
-        </button>
-        <a
-          className="calendar"
-          href={apple ? getAppleCalendarUrl(game) : getGoogleCalendarUrl(game)}
-          target={apple ? undefined : '_blank'}
-          rel="noopener noreferrer"
-        >
-          Add to {apple ? 'Apple' : 'Google'} Calendar
-        </a>
+      <div className="date">
+        <span>{monthName}</span>
+        <strong>{Number(num)}</strong>
       </div>
-      {expanded && (
-        <div className="venue">
-          <strong>{game.location}</strong>
-          <p>{game.locationAddress}</p>
-          <p>{game.locationNotes}</p>
+      <div className="game">
+        <div className="tipoff">
+          {day} · {game.time.toUpperCase().replace(/(AM|PM)/, ' $1')}
+          {relative && <span>{relative}</span>}
+        </div>
+        <h3>
+          {game.locationAddress ? (
+            <a href={directions} target="_blank" rel="noopener noreferrer">
+              {game.location}
+            </a>
+          ) : (
+            game.location
+          )}
+        </h3>
+        <p>vs. {game.opponent}</p>
+        <div className="actions">
           {game.locationAddress && (
-            <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href={
-                mapPref === 'apple'
-                  ? getAppleMapsUrl(game.locationAddress)
-                  : getGoogleMapsUrl(game.locationAddress)
-              }
-            >
-              {mapPref === 'apple' ? 'Apple' : 'Google'} Maps ↗
+            <a href={directions} target="_blank" rel="noopener noreferrer">
+              <MapPinIcon />
+              {maps}
             </a>
           )}
+          <a
+            className="calendar"
+            href={
+              apple ? getAppleCalendarUrl(game) : getGoogleCalendarUrl(game)
+            }
+            target={apple ? undefined : '_blank'}
+            rel="noopener noreferrer"
+            aria-label={
+              apple ? 'Add to Apple Calendar' : 'Add to Google Calendar'
+            }
+          >
+            <Image
+              src={apple ? '/apple-cal-icon.svg' : '/gcal-icon.svg'}
+              width={17}
+              height={17}
+              alt=""
+            />
+            {apple ? 'Apple' : 'Google'} Calendar
+          </a>
         </div>
+      </div>
+      {(game.locationAddress || game.locationNotes) && (
+        <details>
+          <summary aria-label={`Gym details for ${game.location}`}>
+            <ChevronDown />
+          </summary>
+          <p>{game.locationAddress}</p>
+          <p>{game.locationNotes}</p>
+        </details>
       )}
     </article>
   );
@@ -377,30 +455,13 @@ export default function Home() {
                 d="M30 26V56M4 37H56M14 24Q26 38 15 49M46 24Q34 38 45 49"
               />
             </svg>
-            <span>
-              Malice at
-              <br />
-              the Palace
-            </span>
+            <span>NY Urban · {seasonName}</span>
           </a>
-          <h1 aria-label="Rattle the rim.">
-            {['Rattle', 'the rim.'].map((word, j) => (
-              <span key={word} aria-hidden="true">
-                {[...word].map((c, i) => (
-                  <span
-                    key={i}
-                    style={{ animationDelay: (j * 6 + i) * 0.052 + 's' }}
-                  >
-                    {c === ' ' ? ' ' : c}
-                  </span>
-                ))}
-              </span>
-            ))}
+          <h1>
+            Malice at
+            <br />
+            the Palace
           </h1>
-          <p>NY Urban Basketball · {seasonName}</p>
-          <a href="#schedule" className="jump">
-            <span>View schedule ↓</span>
-          </a>
         </div>
         <Poster />
       </header>
@@ -414,7 +475,7 @@ export default function Home() {
             onMapChange={updateMapPref}
           />
         </div>
-        <p className="kit">Jerseys · Reversible mesh tanks</p>
+
         {loading ? (
           <p>Loading games…</p>
         ) : error ? (
@@ -431,6 +492,7 @@ export default function Home() {
           ))
         )}
         <footer>
+          <p>Jerseys · Reversible mesh tanks</p>
           Schedule, standings & waivers at{' '}
           <a href={teamUrl} target="_blank" rel="noopener noreferrer">
             NY Urban ↗
