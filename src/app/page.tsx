@@ -183,6 +183,30 @@ const ACTION_ICON_SIZE = 21;
 const CAL_KEY = 'matp-calendar-pref';
 const MAP_KEY = 'matp-map-pref';
 
+const appIcons = {
+  Maps: { google: '/google-maps.jpg', apple: '/apple-maps.jpg' },
+  Calendar: { google: '/gcal-icon.svg', apple: '/apple-cal-icon.svg' },
+};
+
+function AppIcon({
+  app,
+  provider,
+}: {
+  app: keyof typeof appIcons;
+  provider: MapProvider | CalendarProvider;
+}) {
+  return (
+    <Image
+      className={app === 'Maps' ? 'map-icon' : undefined}
+      src={appIcons[app][provider]}
+      width={ACTION_ICON_SIZE}
+      height={ACTION_ICON_SIZE}
+      unoptimized
+      alt=""
+    />
+  );
+}
+
 function SettingsMenu({
   calPref,
   mapPref,
@@ -206,7 +230,7 @@ function SettingsMenu({
   }, [open]);
 
   const optionClass = (active: boolean) =>
-    `flex-1 min-h-11 px-3 py-1.5 rounded-md font-mono text-xs transition-colors cursor-pointer ${
+    `flex flex-1 items-center justify-center gap-1.5 min-h-11 px-2 py-1.5 rounded-md font-mono text-xs transition-colors cursor-pointer ${
       active
         ? 'bg-[var(--foreground)] text-[var(--background)]'
         : 'text-[var(--muted)] hover:text-[var(--foreground)]'
@@ -231,49 +255,29 @@ function SettingsMenu({
               PREFERENCES
             </div>
 
-            <div className="mb-4">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Calendar
-              </div>
-              <div className="flex gap-1 p-1 bg-[var(--background)] rounded-lg">
-                <button
-                  className={optionClass(calPref === 'google')}
-                  onClick={() => onCalChange('google')}
-                >
-                  Google
-                </button>
-                <button
-                  className={optionClass(calPref === 'apple')}
-                  onClick={() => onCalChange('apple')}
-                >
-                  Apple
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                Maps
-              </div>
-              <div className="flex gap-1 p-1 bg-[var(--background)] rounded-lg">
-                <button
-                  className={optionClass(mapPref === 'google')}
-                  onClick={() => onMapChange('google')}
-                >
-                  Google
-                </button>
-                <button
-                  className={optionClass(mapPref === 'apple')}
-                  onClick={() => onMapChange('apple')}
-                >
-                  Apple
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-3 pt-3 border-t border-[var(--border)] font-mono text-[10px] text-[var(--muted)]">
-              Saved on this device.
-            </div>
+            {([
+              { app: 'Maps', selected: mapPref, onChange: onMapChange },
+              { app: 'Calendar', selected: calPref, onChange: onCalChange },
+            ] as const).map(({ app, selected, onChange }) => (
+              <fieldset key={app} className="mb-4 last:mb-0">
+                <legend className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)] mb-1.5">
+                  {app}
+                </legend>
+                <div className="flex gap-1 p-1 bg-[var(--background)] rounded-lg">
+                  {(['google', 'apple'] as const).map((provider) => (
+                    <button
+                      key={provider}
+                      className={optionClass(selected === provider)}
+                      aria-pressed={selected === provider}
+                      onClick={() => onChange(provider)}
+                    >
+                      <AppIcon app={app} provider={provider} />
+                      {provider === 'google' ? 'Google' : 'Apple'}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
           </div>
         </>
       )}
@@ -307,7 +311,7 @@ function GameRow({
         Bye
       </div>
     );
-  const relative = game.isUpcoming && getRelativeTime(game.fullDate);
+  const relative = isNext && getRelativeTime(game.fullDate);
   const apple = calPref === 'apple';
   const maps = mapPref === 'apple' ? 'Apple Maps' : 'Google Maps';
   const directions =
@@ -335,16 +339,7 @@ function GameRow({
         <div className="actions">
           {game.locationAddress && (
             <a href={directions} target="_blank" rel="noopener noreferrer">
-              <Image
-                className="map-icon"
-                src={
-                  mapPref === 'apple' ? '/apple-maps.jpg' : '/google-maps.jpg'
-                }
-                width={ACTION_ICON_SIZE}
-                height={ACTION_ICON_SIZE}
-                unoptimized
-                alt=""
-              />
+              <AppIcon app="Maps" provider={mapPref} />
               {maps}
             </a>
           )}
@@ -359,12 +354,7 @@ function GameRow({
               apple ? 'Add to Apple Calendar' : 'Add to Google Calendar'
             }
           >
-            <Image
-              src={apple ? '/apple-cal-icon.svg' : '/gcal-icon.svg'}
-              width={ACTION_ICON_SIZE}
-              height={ACTION_ICON_SIZE}
-              alt=""
-            />
+            <AppIcon app="Calendar" provider={calPref} />
             {apple ? 'Apple' : 'Google'} Calendar
           </a>
         </div>
